@@ -1,0 +1,528 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Planificador de Menú Semanal</title>
+    <style>
+        :root {
+            --primary: #2c3e50;
+            --accent: #e67e22;
+            --bg-color: #f8f9fa;
+            --card-bg: #ffffff;
+            --border-color: #e2e8f0;
+            --text-color: #333333;
+            --success: #27ae60;
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+
+        body {
+            background-color: var(--bg-color);
+            color: var(--text-color);
+            padding: 20px;
+            max-width: 1200px;
+            margin: 0 auto;
+        }
+
+        header {
+            text-align: center;
+            margin-bottom: 25px;
+            background: linear-gradient(135deg, #2c3e50, #3498db);
+            color: white;
+            padding: 25px;
+            border-radius: 12px;
+            box-shadow: 0 4px 6px rgba(0,0,0,0.1);
+        }
+
+        header h1 {
+            font-size: 24pt;
+            margin-bottom: 8px;
+        }
+
+        header p {
+            font-size: 11pt;
+            opacity: 0.9;
+        }
+
+        .container {
+            display: grid;
+            grid-template-columns: 1fr;
+            gap: 20px;
+        }
+
+        @media (min-width: 900px) {
+            .container {
+                grid-template-columns: 1fr 1fr;
+            }
+        }
+
+        .days-grid {
+            display: flex;
+            flex-direction: column;
+            gap: 15px;
+        }
+
+        .day-card {
+            background: var(--card-bg);
+            border: 1px solid var(--border-color);
+            border-radius: 10px;
+            padding: 15px;
+            box-shadow: 0 2px 4px rgba(0,0,0,0.04);
+            transition: transform 0.2s;
+        }
+
+        .day-header {
+            font-weight: bold;
+            font-size: 12pt;
+            color: var(--primary);
+            border-bottom: 2px solid #edf2f7;
+            padding-bottom: 8px;
+            margin-bottom: 12px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .day-header span.date {
+            font-size: 10pt;
+            color: #718096;
+            font-weight: normal;
+        }
+
+        .meal-select-group {
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+        }
+
+        .select-wrapper {
+            display: flex;
+            flex-direction: column;
+            gap: 4px;
+        }
+
+        .select-wrapper label {
+            font-size: 9pt;
+            font-weight: 600;
+            color: #4a5568;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+
+        select {
+            width: 100%;
+            padding: 8px 12px;
+            border-radius: 6px;
+            border: 1px solid var(--border-color);
+            background-color: #fff;
+            font-size: 10pt;
+            color: var(--text-color);
+            outline: none;
+            transition: border-color 0.2s;
+        }
+
+        select:focus {
+            border-color: #3498db;
+        }
+
+        .actions {
+            margin-top: 25px;
+            text-align: center;
+        }
+
+        .btn {
+            background-color: var(--accent);
+            color: white;
+            border: none;
+            padding: 12px 25px;
+            font-size: 11pt;
+            font-weight: bold;
+            border-radius: 8px;
+            cursor: pointer;
+            box-shadow: 0 4px 6px rgba(230, 126, 34, 0.3);
+            transition: background-color 0.2s, transform 0.1s;
+        }
+
+        .btn:hover {
+            background-color: #d35400;
+        }
+
+        .btn:active {
+            transform: scale(0.98);
+        }
+
+        .btn-secondary {
+            background-color: #718096;
+            box-shadow: 0 4px 6px rgba(113, 128, 150, 0.3);
+            margin-left: 10px;
+        }
+
+        .btn-secondary:hover {
+            background-color: #4a5568;
+        }
+
+        /* Modal / Summary Section */
+        .summary-card {
+            background: white;
+            border-radius: 12px;
+            padding: 25px;
+            box-shadow: 0 10px 25px rgba(0,0,0,0.1);
+            margin-top: 25px;
+            display: none;
+            border: 2px solid #e2e8f0;
+        }
+
+        .summary-card.active {
+            display: block;
+        }
+
+        .summary-header {
+            text-align: center;
+            border-bottom: 2px solid var(--accent);
+            padding-bottom: 15px;
+            margin-bottom: 20px;
+        }
+
+        .summary-header h2 {
+            color: var(--primary);
+            font-size: 18pt;
+        }
+
+        .summary-table {
+            width: 100%;
+            border-collapse: collapse;
+            margin-bottom: 20px;
+        }
+
+        .summary-table th, .summary-table td {
+            border: 1px solid #e2e8f0;
+            padding: 10px 12px;
+            text-align: left;
+            font-size: 10pt;
+        }
+
+        .summary-table th {
+            background-color: #f7fafc;
+            color: var(--primary);
+            font-weight: bold;
+        }
+
+        .summary-table tr:nth-child(even) {
+            background-color: #f8fafc;
+        }
+
+        .copy-text-area {
+            width: 100%;
+            height: 120px;
+            padding: 10px;
+            border-radius: 6px;
+            border: 1px solid var(--border-color);
+            font-family: monospace;
+            font-size: 9.5pt;
+            margin-top: 10px;
+            resize: vertical;
+        }
+
+        .button-group {
+            display: flex;
+            justify-content: center;
+            gap: 10px;
+            margin-top: 15px;
+            flex-wrap: wrap;
+        }
+
+        .toast {
+            position: fixed;
+            bottom: 20px;
+            right: 20px;
+            background-color: var(--success);
+            color: white;
+            padding: 12px 20px;
+            border-radius: 6px;
+            box-shadow: 0 4px 6px rgba(0,0,0,0.15);
+            display: none;
+            z-index: 1000;
+        }
+    </style>
+</head>
+<body>
+
+    <header>
+        <h1>Planificador de Menú Semanal</h1>
+        <p id="week-range-title">Cargando fechas de la próxima semana...</p>
+    </header>
+
+    <div class="days-grid" id="days-container">
+        <!-- Generado dinámicamente con JavaScript -->
+    </div>
+
+    <div class="actions">
+        <button class="btn" onclick="generateSummary()">Confirmar Menú Semanal</button>
+    </div>
+
+    <div class="summary-card" id="summary-section">
+        <div class="summary-header">
+            <h2>Menú de la Próxima Semana</h2>
+            <p id="summary-date-range" style="color: #718096; font-size: 10pt; margin-top: 4px;"></p>
+        </div>
+
+        <table class="summary-table" id="summary-table">
+            <thead>
+                <tr>
+                    <th>Día</th>
+                    <th>Comida</th>
+                    <th>Cena</th>
+                </tr>
+            </thead>
+            <tbody id="summary-tbody">
+                <!-- Generado dinámicamente -->
+            </tbody>
+        </table>
+
+        <label style="font-weight: bold; font-size: 10pt; color: var(--primary);">Texto listo para copiar y enviar por e-mail/WhatsApp:</label>
+        <textarea class="copy-text-area" id="summary-text" readonly></textarea>
+
+        <div class="button-group">
+            <button class="btn" onclick="copyToClipboard()">Copiar al Portapapeles</button>
+            <button class="btn btn-secondary" onclick="sendEmail()">Enviar por Email</button>
+        </div>
+    </div>
+
+    <div class="toast" id="toast">¡Copiado al portapapeles con éxito!</div>
+
+    <script>
+        // Listado de comidas
+        const comidas = [
+            "Macarrones con tomate y atún",
+            "Macarrones estilo Ricardo",
+            "Espaguetis con gulas y gambas",
+            "Espaguetis con tomate y carne",
+            "Guisado de pollo",
+            "Arroz con pollo",
+            "Arroz a la cubana",
+            "Ensalada de lentejas/garbanzos/alubias",
+            "Garbanzos a lo pobre",
+            "Garbanzos con curry",
+            "Sartén de garbanzos y champiñones",
+            "Cazuela de fideos con carrilleras",
+            "Contramuslos de pollo al horno con patatas",
+            "Filetes rusos",
+            "Fideos con secreto y setas",
+            "Pollo agridulce",
+            "Arroz 3D",
+            "Pollo al limón",
+            "Salmón al horno",
+            "Lenguado",
+            "Lentejas estofadas",
+            "Lubina",
+            "Guiso de rape",
+            "Bacalao con tomate",
+            "Fideuá",
+            "Fajitas",
+            "Migas",
+            "Cocido",
+            "Pimientos rellenos",
+            "Rollopollo",
+            "Burguers",
+            "Lasaña",
+            "Carrilleras",
+            "Hamburguesas estilo Big Mac",
+            "Wraps de pollo BBQ",
+            "Ramen",
+            "Filetes empanados",
+            "Solomillo con champis y cherrys",
+            "Pollo/Cordero asado"
+        ];
+
+        // Listado de cenas
+        const cenas = [
+            "Albóndigas de pollo y calabacín",
+            "Albóndigas de ternera con tomate",
+            "Fideos con secreto y setas",
+            "Filetes rusos",
+            "Guisantes con salchichas y jamón",
+            "Sopa de pollo",
+            "Croquetas de bonito",
+            "Ensalada templada de patata y pimientos",
+            "Crema de boniato, puerros y champis",
+            "Pechupizza",
+            "Piadinas con carne picada",
+            "Tortilla de patatas con ensaladilla",
+            "Tostapizza",
+            "Pizza",
+            "Pavo/Pollo con calabacín y huevos de codorniz",
+            "Crepes",
+            "Chuletas con verduras",
+            "Sandwiches",
+            "Salmorejo",
+            "Perritos",
+            "Ensalada de patata y huevo",
+            "Ensalada de pasta (con salsa burguer)",
+            "Hojaldre",
+            "Puré y ropa vieja (con cocido para comer)",
+            "Tostas de picoteo",
+            "Patatas con gulas y jamón",
+            "Alitas",
+            "Noodles de ramen con pollo y champis",
+            "Lomo adobado con verduras",
+            "Ensalada César",
+            "Wraps de atún",
+            "Pechugas a la plancha"
+        ];
+
+        const diasSemana = ["Lunes", "Martes", "Miércoles", "Jueves", "Viernes", "Sábado", "Domingo"];
+        const meses = ["enero", "febrero", "marzo", "abril", "mayo", "junio", "julio", "agosto", "septiembre", "octubre", "noviembre", "diciembre"];
+
+        let datesNextWeek = [];
+
+        function getNextWeekRange() {
+            const today = new Date();
+            const dayOfWeek = today.getDay(); // 0 = Domingo, 1 = Lunes...
+            
+            const distanceToNextMonday = dayOfWeek === 0 ? 1 : 8 - dayOfWeek;
+            
+            const nextMonday = new Date(today);
+            nextMonday.setDate(today.getDate() + distanceToNextMonday);
+
+            datesNextWeek = [];
+            for (let i = 0; i < 7; i++) {
+                const d = new Date(nextMonday);
+                d.setDate(nextMonday.getDate() + i);
+                datesNextWeek.push(d);
+            }
+
+            const startStr = `${datesNextWeek[0].getDate()} de ${meses[datesNextWeek[0].getMonth()]}`;
+            const endStr = `${datesNextWeek[6].getDate()} de ${meses[datesNextWeek[6].getMonth()]} de ${datesNextWeek[6].getFullYear()}`;
+            
+            const titleText = `Próxima Semana: Del Lunes ${startStr} al Domingo ${endStr}`;
+            document.getElementById("week-range-title").innerText = titleText;
+            document.getElementById("summary-date-range").innerText = titleText;
+        }
+
+        function buildForm() {
+            const container = document.getElementById("days-container");
+            container.innerHTML = "";
+
+            // Opciones "COMIDA FUERA" y "CENA FUERA" fijas al principio, seguidas del resto ordenado alfabéticamente
+            const comidasOrdenadas = ["COMIDA FUERA", ...[...comidas].sort((a, b) => a.localeCompare(b, 'es'))];
+            const cenasOrdenadas = ["CENA FUERA", ...[...cenas].sort((a, b) => a.localeCompare(b, 'es'))];
+
+            diasSemana.forEach((dia, index) => {
+                const dateObj = datesNextWeek[index];
+                const dateFormatted = `${dateObj.getDate()} ${meses[dateObj.getMonth()].substring(0,3)}`;
+
+                const card = document.createElement("div");
+                card.className = "day-card";
+
+                let comidaOptions = `<option value="">-- Seleccionar Comida --</option>` + 
+                    comidasOrdenadas.map(c => `<option value="${c}">${c}</option>`).join("");
+                
+                let cenaOptions = `<option value="">-- Seleccionar Cena --</option>` + 
+                    cenasOrdenadas.map(c => `<option value="${c}">${c}</option>`).join("");
+
+                card.innerHTML = `
+                    <div class="day-header">
+                        <span>${dia}</span>
+                        <span class="date">${dateFormatted}</span>
+                    </div>
+                    <div class="meal-select-group">
+                        <div class="select-wrapper">
+                            <label for="comida-${index}">☀️ Comida</label>
+                            <select id="comida-${index}">${comidaOptions}</select>
+                        </div>
+                        <div class="select-wrapper">
+                            <label for="cena-${index}">🌙 Cena</label>
+                            <select id="cena-${index}">${cenaOptions}</select>
+                        </div>
+                    </div>
+                `;
+
+                container.appendChild(card);
+            });
+        }
+
+        function generateSummary() {
+            // Validación de campos vacíos
+            const faltantes = [];
+
+            diasSemana.forEach((dia, index) => {
+                const comidaVal = document.getElementById(`comida-${index}`).value;
+                const cenaVal = document.getElementById(`cena-${index}`).value;
+
+                if (!comidaVal && !cenaVal) {
+                    faltantes.push(`${dia} (Comida y Cena)`);
+                } else if (!comidaVal) {
+                    faltantes.push(`${dia} (Comida)`);
+                } else if (!cenaVal) {
+                    faltantes.push(`${dia} (Cena)`);
+                }
+            });
+
+            if (faltantes.length > 0) {
+                alert("⚠️ Por favor, selecciona una comida y cena para todos los días.\n\nApartados incompletos:\n- " + faltantes.join("\n- "));
+                return;
+            }
+
+            const tbody = document.getElementById("summary-tbody");
+            tbody.innerHTML = "";
+
+            let textSummary = `📋 MENÚ SEMANAL (${document.getElementById("summary-date-range").innerText})\n`;
+            textSummary += `--------------------------------------------------\n`;
+
+            diasSemana.forEach((dia, index) => {
+                const dateObj = datesNextWeek[index];
+                const dateFormatted = `${dateObj.getDate()}/${dateObj.getMonth()+1}`;
+                
+                const comidaVal = document.getElementById(`comida-${index}`).value;
+                const cenaVal = document.getElementById(`cena-${index}`).value;
+
+                const tr = document.createElement("tr");
+                tr.innerHTML = `
+                    <td><strong>${dia}</strong> (${dateFormatted})</td>
+                    <td>${comidaVal}</td>
+                    <td>${cenaVal}</td>
+                `;
+                tbody.appendChild(tr);
+
+                textSummary += `• ${dia} (${dateFormatted}):\n  - Comida: ${comidaVal}\n  - Cena: ${cenaVal}\n\n`;
+            });
+
+            document.getElementById("summary-text").value = textSummary.trim();
+            
+            const summarySec = document.getElementById("summary-section");
+            summarySec.classList.add("active");
+            summarySec.scrollIntoView({ behavior: 'smooth' });
+        }
+
+        function copyToClipboard() {
+            const textArea = document.getElementById("summary-text");
+            textArea.select();
+            document.execCommand("copy");
+
+            const toast = document.getElementById("toast");
+            toast.style.display = "block";
+            setTimeout(() => {
+                toast.style.display = "none";
+            }, 2500);
+        }
+
+        function sendEmail() {
+            const subject = encodeURIComponent("Menú Semanal Organizado");
+            const body = encodeURIComponent(document.getElementById("summary-text").value);
+            window.location.href = `mailto:?subject=${subject}&body=${body}`;
+        }
+
+        // Inicializar al cargar la página
+        window.onload = function() {
+            getNextWeekRange();
+            buildForm();
+        };
+    </script>
+</body>
+</html>
