@@ -10,7 +10,7 @@ Esta web recopila distintas recetas de cocina agrupadas en categorías. Desde el
 * [Fideos con secreto y setas](fideos_secreto_setas.md)
 * [Filetes rusos](filetes_rusos.md)
 * [Guisantes con salchichas y jamón](guisantes_salchichas_jamon.md)
-* [Hamburguesa estilo Big Mac](hamburguesa_bic_mac.md)
+* [Hamburguesa estilo Big Mac](hamburguesa_big_mac.md)
 * [Kebab casero](kebab.md)
 * [Pollo agridulce y arroz 3 delicias](pollo_agridulce_arroz_3d.md)
 * [Pollo al limón estilo chino](pollo_limon.md)
